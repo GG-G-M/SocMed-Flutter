@@ -3,10 +3,17 @@ import 'package:social_media_clone/model/usercomment.dart';
 import 'package:social_media_clone/model/userdata.dart';
 import 'package:social_media_clone/model/userpost.dart';
 
-class ProfileView extends StatelessWidget {
+class ProfileView extends StatefulWidget {
   ProfileView({super.key, required this.userPost});
   final UserPost userPost;
+
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
   final UserData userData = UserData();
+
 
   var nametxtstyle = const TextStyle(fontSize: 18, fontWeight: FontWeight.bold);
   var boldTxtStyle = const TextStyle(fontWeight: FontWeight.bold);
@@ -76,16 +83,17 @@ Widget userpostdetails (UserComment userComment) => Column(
   mainAxisAlignment: MainAxisAlignment.start,
   children: [
     const SizedBox(height: 15),
-    usercommenterline(userPost, userComment),
+    usercommenterline(widget.userPost, userComment),
   ]
 );
+
 
 Widget commenters(UserPost userpost) => Column(
   mainAxisAlignment: MainAxisAlignment.start,
   children: [
     const Divider(color: Colors.grey),
     Padding(padding: const EdgeInsets.symmetric(horizontal: 10),
-    child: Row(children: [Text(userPost.numshare, style: boldTxtStyle,)
+    child: Row(children: [Text(widget.userPost.numshare, style: boldTxtStyle,)
         ],
       ),
     ),
@@ -101,7 +109,7 @@ Widget commenters(UserPost userpost) => Column(
   ],  
 );
 
-Widget buttons(UserPost userpost) => Column(
+Widget buttons(BuildContext context, UserPost userpost) => Column(
   mainAxisAlignment: MainAxisAlignment.start,
   children: [
     Divider(
@@ -123,7 +131,47 @@ Widget buttons(UserPost userpost) => Column(
           style: TextButton.styleFrom(
             foregroundColor: Colors.grey,
           ),
-          onPressed: () {},
+          onPressed: () {
+            final commentController = TextEditingController();
+            showDialog(
+              context: context,
+              builder: (dialogContext) {
+                return AlertDialog(
+                  title: const Text('Add a comment'),
+                  content: TextField(
+                    controller: commentController,
+                    decoration: const InputDecoration(
+                      hintText: 'Type your comment...',
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Cancel'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (commentController.text.isNotEmpty) {
+                          setState(() {
+                            userData.commentList.add(
+                              UserComment(
+                                commenterName: 'You',
+                                commenterImg: 'assets/ProfilePic.png',
+                                commenterContent: commentController.text,
+                                commenterTime: 'Just now',
+                              ),
+                            );
+                          });
+                        }
+                        Navigator.pop(dialogContext);
+                      },
+                      child: const Text('Post'),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
           icon: const Icon(Icons.chat_bubble, size: 20),
           label: const Text('Comment'),
         ),
@@ -206,10 +254,10 @@ Widget buttons(UserPost userpost) => Column(
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          userline(userPost),
-          postimage(userPost),
-          buttons(userPost),
-          commenters(userPost),
+          userline(widget.userPost),
+          postimage(widget.userPost),
+          buttons(context, widget.userPost),
+          commenters(widget.userPost),
           ...userData.commentList.map((userComment) => userpostdetails(userComment)),
         ],
       ),

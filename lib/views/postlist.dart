@@ -110,21 +110,23 @@ Widget showPost(UserPost userpost) => Column(
   ],
 );
 
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.vertical,
-      child: ListView(
-        shrinkWrap: true,
-        children: widget.userdata.userList.map((UserPost) {
-          return InkWell(
-            onTap: () {
-              gotoPage(context, ProfileView(userPost: UserPost));
-            },
-            child: showPost(UserPost),
-          );
-        }).toList(),
-      ),
-    );
-  }
+@override
+Widget build(BuildContext context) {
+  return SingleChildScrollView(
+    scrollDirection: Axis.vertical,
+    child: ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      children: widget.userdata.userList.map((UserPost) {
+        return InkWell(
+          onTap: () {
+            gotoPage(context, ProfileView(userPost: UserPost));
+          },
+          child: showPost(UserPost),
+        );
+      }).toList(),
+    ),
+  );
+}
+
 }
